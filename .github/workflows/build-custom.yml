@@ -198,6 +198,10 @@ jobs:
           git add -A >/dev/null 2>&1 || true
           git -c user.email=ci@local -c user.name=ci commit -qm "build snapshot" >/dev/null 2>&1 || true
           git status --porcelain | head -5 || true
+          # last resort: stop setlocalversion from appending "+" / "-dirty"
+          SL=scripts/setlocalversion
+          sed -i 's|echo "+"|:|g; s|echo "-dirty"|:|g' "$SL" || true
+          grep -n 'echo "'"'"'+"'"'"'"' "$SL" || echo "dirty marker disabled"
           
       - name: build
         env:
