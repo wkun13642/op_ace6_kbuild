@@ -183,6 +183,7 @@ jobs:
           enable_opt CONFIG_PROC_CHILDREN
           sed -i "/^CONFIG_LOCALVERSION=/d; /^# CONFIG_LOCALVERSION is not set/d" "$D"
           echo 'CONFIG_LOCALVERSION="-android15-8-gf4dc45704e54-abogki446052083-4k"' >> "$D"
+          disable_opt CONFIG_LOCALVERSION_AUTO
           enable_opt CONFIG_SECURITY_DMESG_RESTRICT
           enable_opt CONFIG_CGROUP_DEVICE
           enable_opt CONFIG_USER_NS
