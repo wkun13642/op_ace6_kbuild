@@ -174,15 +174,20 @@ jobs:
           cd kernel_workspace
           ./configure $ARGS
 
-      - name: Extra kernel configs (Anland)
+      - name: Extra kernel configs (Anland + hardening)
         run: |
           D=kernel_workspace/kernel_platform/common/arch/arm64/configs/gki_defconfig
-          for opt in CONFIG_UNIX_DIAG CONFIG_PROC_CHILDREN; do
-            sed -i "/^# ${opt} is not set/d" "$D"
-            grep -q "^${opt}=" "$D" || echo "${opt}=y" >> "$D"
-          done
+          enable_opt() { sed -i "/^# ${1} is not set/d; /^${1}=/d" "$D"; echo "${1}=y" >> "$D"; }
+          disable_opt() { sed -i "/^# ${1} is not set/d; /^${1}=/d" "$D"; echo "# ${1} is not set" >> "$D"; }
+          enable_opt CONFIG_UNIX_DIAG
+          enable_opt CONFIG_PROC_CHILDREN
+          enable_opt CONFIG_CGROUP_DEVICE
+          enable_opt CONFIG_USER_NS
+          enable_opt CONFIG_SECURITY_DMESG_RESTRICT
+          disable_opt CONFIG_IKCONFIG_PROC
           echo "--- extra configs now in defconfig:"
-          grep -nE "CONFIG_(UNIX_DIAG|PROC_CHILDREN)" "$D" || true
+          grep -nE "CONFIG_(UNIX_DIAG|PROC_CHILDREN|CGROUP_DEVICE|USER_NS|SECURITY_DMESG_RESTRICT)=" "$D" || true
+          grep -n "IKCONFIG_PROC" "$D" || true
 
       - name: build
         run: |
