@@ -193,6 +193,11 @@ jobs:
           echo "--- extra configs now in defconfig:"
           grep -nE "CONFIG_(UNIX_DIAG|PROC_CHILDREN|SECURITY_DMESG_RESTRICT)=" "$D" || true
           grep -n "^CONFIG_LOCALVERSION=" "$D" || true
+          # make the tree clean so scripts/setlocalversion does not append "+" (dirty marker)
+          cd kernel_workspace/kernel_platform/common
+          git add -A >/dev/null 2>&1 || true
+          git -c user.email=ci@local -c user.name=ci commit -qm "build snapshot" >/dev/null 2>&1 || true
+          git status --porcelain | head -5 || true
           
       - name: build
         env:
