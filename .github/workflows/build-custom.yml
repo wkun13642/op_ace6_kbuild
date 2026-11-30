@@ -182,11 +182,14 @@ jobs:
           enable_opt CONFIG_UNIX_DIAG
           enable_opt CONFIG_PROC_CHILDREN
           enable_opt CONFIG_SECURITY_DMESG_RESTRICT
-          disable_opt CONFIG_IKCONFIG_PROC
+          enable_opt CONFIG_CGROUP_DEVICE
+          enable_opt CONFIG_USER_NS
+          # NOTE: do NOT disable CONFIG_IKCONFIG_PROC. Android framework reads
+          # /proc/config.gz in Debug.isVmapStack(); missing file aborts system_server
+          # ('Check failed: result == OK Kernel configs could not be fetched').
           echo "--- extra configs now in defconfig:"
           grep -nE "CONFIG_(UNIX_DIAG|PROC_CHILDREN|SECURITY_DMESG_RESTRICT)=" "$D" || true
-          grep -n "IKCONFIG_PROC" "$D" || true
-
+          
       - name: build
         run: |
           export PATH="/usr/lib/ccache:$GITHUB_WORKSPACE/kernel_workspace/kernel_platform/prebuilts/clang/host/linux-x86/clang-r510928/bin:$PATH" 
